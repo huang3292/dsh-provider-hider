@@ -151,7 +151,7 @@ window.__ModuleLoader__.load({
         // /providers is a read-only GET endpoint returning { registry, configured }.
         // configured is keyed by providerId with each value containing apiKey, baseUrl,
         // models, enabled, etc. This is the exact shape the settings page reads.
-        fetch(apiBase + '/providers')
+        fetch(apiBase + '/providers', { credentials: 'same-origin' })
           .then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status)
             return r.json()
