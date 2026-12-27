@@ -141,14 +141,23 @@ window.__ModuleLoader__.load({
       var lang = (typeof document !== 'undefined' && document.documentElement.lang) || 'zh'
       var t = pick(lang)
 
+      // Use the same dynamic base-URI resolution as dsh-our-free-model's own
+      // client.js (line 2153): a bare '/api/...' path 404s behind a reverse
+      // proxy sub-path deployment.
+      var apiBase = '/api/our-free-model'
+      try { apiBase = new URL('api/our-free-model', document.baseURI).pathname } catch (e) {}
+
       function load() {
-        fetch('/api/our-free-model/providers')
+        // /providers is a read-only GET endpoint returning { registry, configured }.
+        // configured is keyed by providerId with each value containing apiKey, baseUrl,
+        // models, enabled, etc. This is the exact shape the settings page reads.
+        fetch(apiBase + '/providers')
           .then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status)
             return r.json()
           })
           .then(function (res) {
-            var configured = (res && res.configured && res.configured.providers) || {}
+            var configured = (res && res.configured) || {}
             var ids = Object.keys(configured)
             var list = []
             for (var i = 0; i < ids.length; i++) {
@@ -156,7 +165,7 @@ window.__ModuleLoader__.load({
               var cfg = configured[id] || {}
               list.push({
                 id: id,
-                keyHint: cfg.keyHint || '',
+                keyHint: cfg.keyHint || (cfg.apiKey ? String(cfg.apiKey).slice(-4) : ''),
                 isHidden: hiddenSet.has(id)
               })
             }
