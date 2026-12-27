@@ -1,0 +1,5 @@
+# dsh-provider-hider bundle patch.
+#
+# Registration is handled by the profile-level cordis.patch.yml (see the
+# "Provider Hider" insert there). This file stays empty to avoid duplication.
+[]
